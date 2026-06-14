@@ -1,0 +1,280 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   App.css — Escena 3D Exploración Espacial
+   Computación Visual 2026-I · Universidad Nacional de Colombia
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Reset mínimo ─────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Root: ocupa toda la ventana, fondo negro profundo ────────────────── */
+.app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #000008;
+  overflow: hidden;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* ── Canvas Three.js ──────────────────────────────────────────────────── */
+.canvas-3d {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HUD — Panel de control de misión
+   Posicionado arriba-derecha con estética de consola espacial
+   ══════════════════════════════════════════════════════════════════════════ */
+.hud {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 230px;
+  background: rgba(0, 8, 28, 0.82);
+  border: 1px solid #1a4a8a;
+  border-radius: 6px;
+  padding: 16px 14px 14px;
+  color: #a8c8ff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1px rgba(100, 160, 255, 0.08),
+    0 4px 32px rgba(0, 60, 180, 0.25),
+    inset 0 1px 0 rgba(100, 160, 255, 0.12);
+  user-select: none;
+  z-index: 10;
+}
+
+/* Línea superior decorativa animada */
+.hud::before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #2288ff, transparent);
+  border-radius: 6px 6px 0 0;
+  animation: hud-scanline 3s linear infinite;
+}
+
+@keyframes hud-scanline {
+  0%   { opacity: 0.4; }
+  50%  { opacity: 1.0; }
+  100% { opacity: 0.4; }
+}
+
+/* ── Título del HUD ──────────────────────────────────────────────────── */
+.hud-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #4499ff;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(40, 100, 200, 0.35);
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #44ff88;
+  box-shadow: 0 0 6px #44ff88;
+  animation: blink 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── Secciones dentro del HUD ────────────────────────────────────────── */
+.hud-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.hud-label {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #5577aa;
+  text-transform: uppercase;
+}
+
+.hud-label code {
+  font-family: inherit;
+  background: rgba(30, 80, 180, 0.25);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #88ccff;
+  font-size: 9px;
+}
+
+/* ── Botón de acción ─────────────────────────────────────────────────── */
+.hud-btn {
+  width: 100%;
+  padding: 8px 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid #1a4a8a;
+  border-radius: 4px;
+  background: rgba(10, 30, 80, 0.6);
+  color: #6699cc;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.hud-btn:hover {
+  background: rgba(20, 60, 160, 0.7);
+  color: #aaddff;
+  border-color: #2266cc;
+  box-shadow: 0 0 10px rgba(30, 100, 255, 0.3);
+}
+
+.hud-btn.active {
+  background: rgba(10, 50, 140, 0.8);
+  color: #44aaff;
+  border-color: #2277ff;
+  box-shadow: 0 0 14px rgba(30, 120, 255, 0.35);
+}
+
+.hud-btn.active:hover {
+  background: rgba(10, 60, 170, 0.9);
+  color: #88ccff;
+}
+
+/* ── Slider de luz ───────────────────────────────────────────────────── */
+.hud-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #1a4a8a 0%,
+    #2277ff 100%
+  );
+  outline: none;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.hud-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2288ff;
+  border: 2px solid #88ccff;
+  box-shadow: 0 0 8px rgba(30, 120, 255, 0.6);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.hud-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.hud-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2288ff;
+  border: 2px solid #88ccff;
+  cursor: pointer;
+}
+
+/* ── Hint de controles de cámara ─────────────────────────────────────── */
+.hud-hint {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(40, 100, 200, 0.25);
+  font-size: 9px;
+  color: #334466;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Botón toggle del HUD (esquina superior derecha, cuando HUD oculto)
+   ══════════════════════════════════════════════════════════════════════════ */
+.hud-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  border: 1px solid #1a4a8a;
+  background: rgba(0, 8, 28, 0.82);
+  color: #4499ff;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: background 0.18s, color 0.18s;
+}
+
+.hud-toggle:hover {
+  background: rgba(20, 60, 160, 0.8);
+  color: #88ccff;
+}
+
+/* Cuando el HUD está visible, el botón se superpone sobre él (visible) */
+.hud + .hud-toggle {
+  /* El botón toggle solo es visible cuando el HUD está abierto en pantalla;
+     en ese caso lo colocamos sobre el HUD para que sirva de cierre */
+  top: 16px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  background: transparent;
+  border: none;
+  color: #334466;
+  position: absolute;
+  z-index: 20;
+}
+
+/* ── Responsivo básico (pantallas pequeñas) ──────────────────────────── */
+@media (max-width: 480px) {
+  .hud {
+    width: calc(100vw - 40px);
+    right: 20px;
+    top: 16px;
+    padding: 12px 12px 10px;
+  }
+
+  .hud-toggle {
+    top: 16px;
+    right: 16px;
+  }
+}
+
+/* ── Preferencia de movimiento reducido ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hud::before,
+  .hud-dot {
+    animation: none;
+  }
+}
