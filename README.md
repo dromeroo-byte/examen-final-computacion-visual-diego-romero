@@ -17,7 +17,7 @@ Entrega práctica del examen final del curso de Computación Visual. Contiene do
 examen-final-computacion-visual-diego-romero/
 ├── README.md
 ├── ejercicio_1_procesamiento_visual/
-│   ├── main.ipynb
+│   ├── src/main.ipynb
 │   ├── resultados/
 │   │   ├── original.png
 │   │   ├── grises.png
