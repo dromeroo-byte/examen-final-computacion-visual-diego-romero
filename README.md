@@ -1,5 +1,6 @@
 # Examen Final — Computación Visual 2026-I
 **Diego Alberto Romero Olmos**
+
 **Universidad Nacional de Colombia**
 
 ---
